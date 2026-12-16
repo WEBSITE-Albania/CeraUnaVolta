@@ -13,7 +13,7 @@
   /* Palette: night, charcoal and smoke, with aged brass and a Campari note */
   --notte: #121110;
   --carbone: #1a1917;
-  --fumo: #252321;
+  --fumo: #27221c;
   --pietra: #3a3733;
   --avorio: #ece5d8;
   --sabbia: #a89f90;
@@ -22,6 +22,12 @@
   --campari: #8f2a34;
   --line: rgba(236, 229, 216, 0.12);
   --line-strong: rgba(236, 229, 216, 0.22);
+
+  /* Wall: an old limewashed plaster wall in the Pazari i Vjetër, lit at night.
+     --wall is the average tone of the plaster image (used while it loads). */
+  --wall: #1b1713;
+  --wall-shade: rgba(12, 10, 8, 0.72);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .86 0 0 0 0 .72 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
 
   --font-display: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
   --font-body: "Jost", "Futura", "Avenir Next", system-ui, sans-serif;
@@ -55,7 +61,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--notte);
+  background: var(--wall);
   color: var(--avorio);
   font-family: var(--font-body);
   font-size: var(--step-0);
@@ -66,6 +72,46 @@ body {
 }
 
 body.nav-locked { overflow: hidden; }
+
+/* The wall ---------------------------------------------------------------
+   One continuous plaster surface behind every page: aged limewash over warm
+   umber, old olive showing through, trowel marks and pores (a single
+   non-repeating image), with fine grain and the light of wall lamps on top.
+   It is fixed to the viewport, so it never tiles or repeats as you scroll;
+   sections are only tinted over it. Height uses the large viewport so the
+   image does not rescale when a phone's address bar collapses.           */
+body::before {
+  content: "";
+  position: fixed;
+  left: 0; top: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    var(--grain),
+    /* warm lamp light washing down the wall */
+    radial-gradient(90% 55% at 50% -8%, rgba(214, 160, 92, 0.10), transparent 70%),
+    radial-gradient(60% 45% at 100% 30%, rgba(196, 150, 96, 0.05), transparent 70%),
+    /* smoke-darkened ceiling line and floor, deep corners */
+    linear-gradient(180deg, rgba(10, 8, 6, 0.38) 0%, transparent 22%, transparent 70%, rgba(10, 8, 6, 0.42) 100%),
+    radial-gradient(140% 100% at 50% 45%, transparent 55%, rgba(8, 6, 5, 0.55) 100%),
+    url("../images/texture/wall-portrait.webp") center / cover no-repeat,
+    var(--wall);
+}
+@media (min-aspect-ratio: 4/5) {
+  body::before {
+    background:
+      var(--grain),
+      radial-gradient(45% 60% at 18% -6%, rgba(214, 160, 92, 0.09), transparent 70%),
+      radial-gradient(45% 60% at 82% -6%, rgba(214, 160, 92, 0.09), transparent 70%),
+      linear-gradient(180deg, rgba(10, 8, 6, 0.34) 0%, transparent 20%, transparent 72%, rgba(10, 8, 6, 0.4) 100%),
+      radial-gradient(130% 110% at 50% 40%, transparent 52%, rgba(8, 6, 5, 0.6) 100%),
+      url("../images/texture/wall-landscape.webp") center / cover no-repeat,
+      var(--wall);
+  }
+}
 
 img, svg { display: block; max-width: 100%; }
 
@@ -171,7 +217,7 @@ p:last-child { margin-bottom: 0; }
 }
 .site-header.is-scrolled,
 .site-header.is-open {
-  background: rgba(18, 17, 16, 0.94);
+  background: rgba(20, 17, 13, 0.9);
   border-bottom-color: var(--line);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -247,7 +293,7 @@ html.is-scrolled { --header-h: 70px; }
   font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--sabbia);
-  opacity: 0.75;
+  opacity: 0.9;
   transition: background-color 0.25s var(--ease), color 0.25s var(--ease), opacity 0.25s var(--ease);
 }
 .lang-switch__btn:hover { opacity: 1; color: var(--avorio); }
@@ -291,7 +337,7 @@ html.is-scrolled { --header-h: 70px; }
   .nav-toggle { display: block; }
   /* backdrop-filter would trap the fixed menu panel inside the header bar */
   .site-header.is-scrolled,
-  .site-header.is-open { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--notte); }
+  .site-header.is-open { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(20, 17, 13); }
 
   .site-nav {
     position: fixed;
@@ -299,7 +345,7 @@ html.is-scrolled { --header-h: 70px; }
     flex-direction: column; align-items: flex-start; justify-content: space-between;
     gap: 40px;
     padding: 40px var(--gutter) 48px;
-    background: var(--notte);
+    background: rgba(20, 17, 13, 0.97);
     overflow-y: auto;
     visibility: hidden; opacity: 0;
     transform: translateY(-8px);
@@ -389,9 +435,8 @@ html.is-scrolled { --header-h: 70px; }
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(70% 60% at 78% 38%, rgba(196, 164, 108, 0.16), transparent 70%),
-    radial-gradient(50% 50% at 12% 90%, rgba(143, 42, 52, 0.22), transparent 70%),
-    linear-gradient(180deg, #171513 0%, var(--notte) 100%);
+    radial-gradient(70% 60% at 78% 38%, rgba(196, 164, 108, 0.12), transparent 70%),
+    radial-gradient(50% 50% at 12% 90%, rgba(143, 42, 52, 0.16), transparent 70%);
 }
 .hero::before {
   /* the photograph – used automatically once images/hero/hero-bar.jpg exists */
@@ -406,6 +451,9 @@ html.is-scrolled { --header-h: 70px; }
   content: "";
   position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(180deg, rgba(18, 17, 16, 0.55) 0%, rgba(18, 17, 16, 0.25) 40%, rgba(18, 17, 16, 0.92) 100%);
+}
+.hero:not(.hero--has-photo)::after {
+  background: linear-gradient(180deg, rgba(12, 10, 8, 0.28) 0%, transparent 38%, transparent 62%, rgba(12, 10, 8, 0.4) 100%);
 }
 .hero--has-photo .hero__art { display: none; }
 
@@ -464,8 +512,8 @@ html.is-scrolled { --header-h: 70px; }
 .music {
   position: relative;
   background:
-    radial-gradient(60% 80% at 100% 0%, rgba(143, 42, 52, 0.28), transparent 70%),
-    var(--carbone);
+    radial-gradient(60% 80% at 100% 0%, rgba(143, 42, 52, 0.22), transparent 70%),
+    rgba(44, 37, 29, 0.28);
   border-block: 1px solid var(--line);
   overflow: hidden;
 }
@@ -519,8 +567,7 @@ html.is-scrolled { --header-h: 70px; }
 .visit {
   text-align: center;
   background:
-    radial-gradient(50% 70% at 50% 100%, rgba(196, 164, 108, 0.12), transparent 70%),
-    var(--notte);
+    radial-gradient(50% 70% at 50% 100%, rgba(196, 164, 108, 0.1), transparent 70%);
   border-top: 1px solid var(--line);
 }
 .visit__title { font-size: var(--step-4); max-width: 18ch; margin-inline: auto; }
@@ -534,26 +581,11 @@ html.is-scrolled { --header-h: 70px; }
    note low on the left, dotted brass leaders, compact line glyphs) and adds a
    faint film grain behind the content. Photos and video are never covered.
    Scoped to the home page only.                                            */
-body[data-page="home"],
-body[data-page="songs"] {
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .93 0 0 0 0 .86 0 0 0 0 .72 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E");
-}
-
-body[data-page="home"] {
-  background:
-    var(--grain),
-    radial-gradient(120% 70% at 50% 0%, rgba(196, 164, 108, 0.035), transparent 70%),
-    var(--notte);
-}
-
 body[data-page="home"] .hero {
   background:
-    var(--grain),
-    radial-gradient(55% 70% at 85% 8%, rgba(196, 164, 108, 0.17), transparent 70%),
-    radial-gradient(60% 55% at 72% 46%, rgba(196, 164, 108, 0.09), transparent 72%),
-    radial-gradient(45% 55% at 4% 96%, rgba(143, 42, 52, 0.2), transparent 70%),
-    radial-gradient(130% 100% at 50% 40%, transparent 55%, rgba(8, 7, 6, 0.55) 100%),
-    linear-gradient(180deg, #1a1714 0%, #141210 55%, var(--notte) 100%);
+    radial-gradient(55% 70% at 85% 8%, rgba(214, 168, 104, 0.13), transparent 70%),
+    radial-gradient(60% 55% at 72% 46%, rgba(196, 164, 108, 0.06), transparent 72%),
+    radial-gradient(45% 55% at 4% 96%, rgba(143, 42, 52, 0.15), transparent 70%);
 }
 /* Hero drawing: drawn on the Menu icons' grid, so the line scales with it
    (the Menu glyphs' proportion) instead of staying a fixed hairline */
@@ -581,18 +613,15 @@ body[data-page="home"] .visit__mark svg { width: 100%; height: 100%; }
 
 body[data-page="home"] .music {
   background:
-    var(--grain),
-    radial-gradient(60% 80% at 100% 0%, rgba(143, 42, 52, 0.26), transparent 70%),
-    radial-gradient(50% 70% at 0% 100%, rgba(196, 164, 108, 0.07), transparent 70%),
-    #1b1916;
+    radial-gradient(60% 80% at 100% 0%, rgba(143, 42, 52, 0.2), transparent 70%),
+    radial-gradient(50% 70% at 0% 100%, rgba(196, 164, 108, 0.05), transparent 70%),
+    rgba(44, 37, 29, 0.28);
 }
 
 body[data-page="home"] .visit {
   background:
-    var(--grain),
-    radial-gradient(50% 70% at 50% 100%, rgba(196, 164, 108, 0.14), transparent 70%),
-    radial-gradient(40% 60% at 0% 0%, rgba(143, 42, 52, 0.08), transparent 70%),
-    var(--notte);
+    radial-gradient(50% 70% at 50% 100%, rgba(214, 168, 104, 0.11), transparent 70%),
+    radial-gradient(40% 60% at 0% 0%, rgba(143, 42, 52, 0.06), transparent 70%);
 }
 
 /* Section rule: the brass stroke trails off into the Menu's dotted leader */
@@ -608,23 +637,13 @@ body[data-page="home"] .rule {
    Same warm atmosphere and line-art language as Home and Menu: a vintage
    microphone in the hero, a serenade guitar beside the form, and a "song
    sheet" text field.        */
-body[data-page="songs"] {
-  background:
-    var(--grain),
-    radial-gradient(120% 70% at 50% 0%, rgba(196, 164, 108, 0.035), transparent 70%),
-    var(--notte);
-}
-
 .songs-hero {
   position: relative;
   overflow: hidden;
   padding: calc(var(--header-h) + clamp(20px, 3.5vw, 52px)) 0 clamp(40px, 5.5vw, 80px);
   background:
-    var(--grain),
-    radial-gradient(50% 80% at 82% 12%, rgba(196, 164, 108, 0.16), transparent 70%),
-    radial-gradient(45% 60% at 0% 100%, rgba(143, 42, 52, 0.2), transparent 70%),
-    radial-gradient(130% 100% at 50% 40%, transparent 55%, rgba(8, 7, 6, 0.5) 100%),
-    linear-gradient(180deg, #1a1714 0%, var(--notte) 100%);
+    radial-gradient(50% 80% at 82% 22%, rgba(214, 168, 104, 0.11), transparent 70%),
+    radial-gradient(45% 60% at 0% 100%, rgba(143, 42, 52, 0.15), transparent 70%);
   border-bottom: 1px solid var(--line);
 }
 .songs-hero__grid {
@@ -796,9 +815,8 @@ body[data-page="songs"] {
   position: relative;
   padding: calc(var(--header-h) + clamp(56px, 9vw, 120px)) 0 clamp(48px, 7vw, 88px);
   background:
-    radial-gradient(55% 90% at 85% 0%, rgba(196, 164, 108, 0.12), transparent 70%),
-    radial-gradient(40% 60% at 0% 100%, rgba(143, 42, 52, 0.14), transparent 70%),
-    var(--notte);
+    radial-gradient(55% 90% at 85% 0%, rgba(214, 168, 104, 0.11), transparent 70%),
+    radial-gradient(40% 60% at 0% 100%, rgba(143, 42, 52, 0.11), transparent 70%);
   border-bottom: 1px solid var(--line);
 }
 .page-hero__title { font-size: var(--step-5); line-height: 0.95; letter-spacing: -0.02em; }
@@ -836,13 +854,13 @@ body[data-page="songs"] {
 }
 
 /* 9. Menu ------------------------------------------------------------------ */
-.menu-page { background: var(--notte); }
+.menu-page { background: var(--wall); }
 
 .menu-jump {
   position: sticky;
   top: var(--header-h);
   z-index: 50;
-  background: rgba(18, 17, 16, 0.94);
+  background: rgba(20, 17, 13, 0.92);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
@@ -1160,8 +1178,8 @@ body[data-page="songs"] {
 
 .follow {
   background:
-    radial-gradient(60% 90% at 0% 100%, rgba(143, 42, 52, 0.22), transparent 70%),
-    var(--carbone);
+    radial-gradient(60% 90% at 0% 100%, rgba(143, 42, 52, 0.18), transparent 70%),
+    rgba(44, 37, 29, 0.28);
   border-top: 1px solid var(--line);
 }
 .follow__grid {
@@ -1187,7 +1205,7 @@ body[data-page="songs"] {
 
 /* 12. Footer --------------------------------------------------------------- */
 .site-footer {
-  background: #0d0c0b;
+  background: var(--wall-shade);
   border-top: 1px solid var(--line);
   padding-top: clamp(56px, 7vw, 88px);
   color: var(--sabbia);
@@ -1304,4 +1322,8 @@ body[data-page="songs"] {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+@media print {
+  body::before { display: none; }
 }
